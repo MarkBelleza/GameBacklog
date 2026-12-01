@@ -14,6 +14,7 @@ class GameBacklogHome {
     // Actions
     searchGame(gameName) {
         this.verifyGameCardsVisible();
+        cy.intercept('GET', '**/igdb/search*').as('gameSearch');
 
         cy.get(this.searchField)
             .should('be.visible')
@@ -22,6 +23,10 @@ class GameBacklogHome {
         cy.get(this.searchButton)
             .should('be.visible')
             .click();
+
+        cy.wait('@gameSearch')
+            .its('response.statusCode')
+            .should('eq', 200);
     }
 
 
@@ -34,12 +39,6 @@ class GameBacklogHome {
                 return element.innerText.trim() === gameName;
             })
             .should('have.length', 1);
-
-        // cy.get(this.gameCardName).each((element) => {
-        //     if (element.text().trim() === gameName) {
-        //         cy.wrap(element).should('be.visible');
-        //     }
-        // });
     }
 
     verifyGameNotPresent(gameName) {
