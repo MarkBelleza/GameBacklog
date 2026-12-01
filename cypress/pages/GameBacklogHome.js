@@ -36,7 +36,7 @@ class GameBacklogHome {
 
         cy.get(this.gameCardName)
             .filter((index, element) => {
-                return element.innerText.trim() === gameName;
+                return element.textContent.trim() === gameName;
             })
             .should('have.length', 1);
     }
@@ -46,7 +46,7 @@ class GameBacklogHome {
 
         cy.get(this.gameCardName)
             .filter((index, element) => {
-                return element.innerText.trim() === gameName
+                return element.textContent.trim() === gameName
             }).should('have.length', 0);
 
     }
@@ -54,7 +54,7 @@ class GameBacklogHome {
     getGameCard(gameName) {
         return cy.get(this.gameCard).filter((_, card) => {
             const title = card.querySelector(this.gameCardName);
-            return title && title.innerText.trim() === gameName;
+            return title && title.textContent.trim() === gameName;
         });
     }
 
