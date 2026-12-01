@@ -285,6 +285,22 @@ describe('GameCard', () => {
         expect(screen.getByRole('button', { name: 'Score: 8' })).toBeInTheDocument();
     });
 
+    it('disables card paint containment while the score menu is open', async () => {
+        const user = userEvent.setup();
+        gameContext.isFavourite.mockReturnValue(true);
+        const { container } = render(<GameCard game={{ id: 11, name: 'Menu Game' }} />);
+
+        const card = container.querySelector('.game-card');
+        expect(card).not.toHaveClass('score-menu-open');
+
+        await user.click(screen.getByRole('button', { name: 'Score:' }));
+        expect(card).toHaveClass('score-menu-open');
+        expect(screen.getByRole('list').querySelectorAll('li')).toHaveLength(10);
+
+        await user.click(screen.getByRole('button', { name: 'Score:' }));
+        expect(card).not.toHaveClass('score-menu-open');
+    });
+
     it('removes the score when an empty score is saved', async () => {
         const user = userEvent.setup();
         const game = { id: 8, name: 'Scored Game' };

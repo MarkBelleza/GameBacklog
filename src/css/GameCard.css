@@ -23,6 +23,10 @@
   gap: 0.75rem;
 }
 
+.games-grid > .game-card.score-menu-open {
+  content-visibility: visible;
+}
+
 .game-card.game-list {
   display: grid;
   grid-template-columns: 90px minmax(110px, 0.75fr) minmax(120px, 0.85fr) minmax(115px, 0.8fr) minmax(200px, 2.6fr);

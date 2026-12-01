@@ -94,7 +94,7 @@ function GameCard({ game, layout = "card" }) {
     }
 
     return <>
-        <div className={`game-card${layout === "list" ? ` game-list${favouriteStatus ? " game-list-favourited" : ""}` : ""}`}>
+        <div className={`game-card${layout === "list" ? ` game-list${favouriteStatus ? " game-list-favourited" : ""}` : ""}${isScoreMenuOpen ? " score-menu-open" : ""}`}>
             <div className="game-poster">
                 <img
                     src={game.cover?.url
