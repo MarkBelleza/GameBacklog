@@ -14,7 +14,7 @@ function App() {
       <NavBar />
       <NoticeBox
         title="Heads up!"
-        message="Due to Render's free tier hosting, the backend server may take a few seconds to wake up for first time visitors or after periods of inactivity. It may take a moment for the games to display and for login/register actions to complete. Thank you for your patience!"
+        message="Due to Render's free tier hosting, the backend server may take several seconds (10-20s) to wake up for first time visitors or after periods of inactivity. It may take a moment for the games to display and for login/register actions to complete. Thank you for your patience!"
         storageKey="render-notice"
       />
       <main className="main-content">

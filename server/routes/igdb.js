@@ -28,6 +28,19 @@ router.get('/recently-released', async (req, res) => {
 
 //GET /api/igdb/popular
 router.get('/popular', async (req, res) => {
+    const offsetParam = req.query.offset;
+    const offset = offsetParam === undefined ? 0 : Number(offsetParam);
+
+    if (
+        (offsetParam !== undefined && typeof offsetParam !== 'string')
+        || !Number.isSafeInteger(offset)
+        || offset < 0
+    ) {
+        return res.status(400).json({
+            message: 'Offset must be a non-negative integer.'
+        });
+    }
+
     try {
         const games = await makeIGDBRequest(
             'games',
@@ -35,6 +48,7 @@ router.get('/popular', async (req, res) => {
                 fields id, name, first_release_date, cover.url, hypes, follows;
                 sort hypes desc;
                 limit 30;
+                offset ${offset};
             `
         );
 

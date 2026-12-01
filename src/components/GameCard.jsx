@@ -1,6 +1,6 @@
 import "../css/GameCard.css";
 import { useGameContext } from "../contexts/GameContext";
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 function GameCard({ game, layout = "card" }) {
@@ -104,6 +104,8 @@ function GameCard({ game, layout = "card" }) {
                         : '/placeholder.png'
                     }
                     alt={game.name}
+                    loading="lazy"
+                    decoding="async"
                 />
                 <div className="game-overlay">
                     {layout !== "list" && renderFavouriteButton()}
@@ -286,5 +288,5 @@ function GameCard({ game, layout = "card" }) {
     </>
 }
 
-export default GameCard;
+export default memo(GameCard);
 

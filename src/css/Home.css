@@ -67,3 +67,18 @@
   text-align: center;
   margin-bottom: 2rem;
 }
+
+.games-grid > .game-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 540px;
+}
+
+.games-grid.games-list-view > .game-card {
+  contain-intrinsic-size: auto 160px;
+}
+
+.games-load-more {
+  min-height: 1px;
+  padding: 1rem;
+  text-align: center;
+}

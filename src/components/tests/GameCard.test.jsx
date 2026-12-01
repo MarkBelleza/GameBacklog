@@ -149,7 +149,7 @@ describe('GameCard', () => {
         expect(addFavourite).toHaveBeenCalledWith(game);
         gameContext.isFavourite.mockReturnValue(true);
 
-        rerender(<GameCard game={game} />);
+        rerender(<GameCard game={{ ...game }} />);
         expect(screen.queryByRole('button', { name: 'Playing' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Finished' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Dropped' })).toBeInTheDocument();
@@ -169,7 +169,7 @@ describe('GameCard', () => {
         expect(removeFavourite).toHaveBeenCalledWith(game.id);
         gameContext.isFavourite.mockReturnValue(false);
 
-        rerender(<GameCard game={game} />);
+        rerender(<GameCard game={{ ...game }} />);
         expect(screen.queryByRole('button', { name: 'Playing' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Finished' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Dropped' })).not.toBeInTheDocument();
@@ -193,7 +193,7 @@ describe('GameCard', () => {
         await user.click(playingButton);
         expect(toggleGameStatus).toHaveBeenCalledWith(game.id, 'Playing');
 
-        rerender(<GameCard game={game} />);
+        rerender(<GameCard game={{ ...game }} />);
 
         expect(playingButton).toHaveClass('active');
     });
@@ -215,7 +215,7 @@ describe('GameCard', () => {
         await user.click(playingButton);
         expect(toggleGameStatus).toHaveBeenCalledWith(game.id, 'Playing');
 
-        rerender(<GameCard game={game} />);
+        rerender(<GameCard game={{ ...game }} />);
 
         expect(playingButton).not.toHaveClass('active');
     });
@@ -235,7 +235,7 @@ describe('GameCard', () => {
         await user.selectOptions(platformSelect, 'Steam');
         expect(updateGamePlatform).toHaveBeenCalledWith(game.id, 'Steam');
 
-        rerender(<GameCard game={game} />);
+        rerender(<GameCard game={{ ...game }} />);
 
         expect(platformSelect).toHaveValue('Steam');
         expect(platformSelect).toHaveClass('platform-steam');
@@ -258,7 +258,7 @@ describe('GameCard', () => {
         await user.selectOptions(platformSelect, '');
         expect(updateGamePlatform).toHaveBeenCalledWith(game.id, '');
 
-        rerender(<GameCard game={game} />);
+        rerender(<GameCard game={{ ...game }} />);
 
         expect(platformSelect).toHaveValue('');
         expect(platformSelect).not.toHaveClass('platform-steam');
