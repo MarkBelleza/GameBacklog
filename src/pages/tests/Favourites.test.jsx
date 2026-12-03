@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useGameContext } from '../../contexts/GameContext';
+import { getGameImages } from '../../services/api';
 import Favourites from '../Favourites';
 
 vi.mock('../../contexts/GameContext', () => ({
@@ -12,6 +13,10 @@ vi.mock('../../contexts/GameContext', () => ({
 
 vi.mock('../../contexts/AuthContext', () => ({
     useAuthContext: () => ({ user: null }),
+}));
+
+vi.mock('../../services/api', () => ({
+    getGameImages: vi.fn(),
 }));
 
 vi.mock('../../components/GameCard', () => ({
@@ -25,6 +30,8 @@ vi.mock('../../components/NoticeBox', () => ({
 describe('Favourites completion indicator', () => {
     afterEach(() => {
         cleanup();
+        vi.restoreAllMocks();
+        vi.clearAllMocks();
     });
 
     it('combines playing, finished, and dropped games into the displayed percentage', () => {
@@ -44,6 +51,7 @@ describe('Favourites completion indicator', () => {
             getGameScore: vi.fn(),
             getGameStatus: (gameId) => statuses[gameId] ?? null,
         });
+        getGameImages.mockResolvedValue({ artworks: [], screenshots: [] });
 
         render(<Favourites />);
 
@@ -61,5 +69,39 @@ describe('Favourites completion indicator', () => {
             .toHaveAttribute('aria-label', 'Playing: 1 game (25%)');
         expect(document.querySelector('.favourites-progress-uncategorized'))
             .toHaveAttribute('aria-label', 'Uncategorized: 1 game (25%)');
+    });
+
+    it('randomly checks backlog games until it finds a landscape image', async () => {
+        const games = [
+            { id: 1, name: 'Has landscape image' },
+            { id: 2, name: 'No landscape image' },
+        ];
+        useGameContext.mockReturnValue({
+            favourites: games,
+            getGameScore: vi.fn(),
+            getGameStatus: () => null,
+        });
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        getGameImages.mockImplementation(async (gameId) => (
+            gameId === 2
+                ? { artworks: [], screenshots: [] }
+                : {
+                    artworks: [],
+                    screenshots: [{
+                        url: '//images.igdb.com/igdb/image/upload/t_thumb/screenshot.jpg',
+                        width: 1920,
+                        height: 1080,
+                    }],
+                }
+        ));
+
+        render(<Favourites />);
+
+        await waitFor(() => {
+            expect(document.querySelector('.favourites').style.getPropertyValue('--backlog-background-image'))
+                .toBe('url("https://images.igdb.com/igdb/image/upload/t_1080p/screenshot.jpg")');
+        });
+        expect(getGameImages).toHaveBeenNthCalledWith(1, 2);
+        expect(getGameImages).toHaveBeenNthCalledWith(2, 1);
     });
 });

@@ -1,7 +1,28 @@
 .home {
-  /* padding: 2rem 0; */
+  position: relative;
+  isolation: isolate;
   width: 100%;
   box-sizing: border-box;
+}
+
+.home::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to bottom,
+      #242424 0%,
+      rgba(36, 36, 36, 0.95) 20%,
+      rgba(36, 36, 36, 0.65) 55%,
+      rgba(36, 36, 36, 0.08) 100%
+    ),
+    var(--home-background-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .search-form {

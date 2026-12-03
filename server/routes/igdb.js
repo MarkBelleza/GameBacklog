@@ -45,7 +45,7 @@ router.get('/popular', async (req, res) => {
         const games = await makeIGDBRequest(
             'games',
             `
-                fields id, name, first_release_date, cover.url, hypes, follows;
+                fields id, name, first_release_date, cover.url, artworks.url, artworks.width, artworks.height, screenshots.url, screenshots.width, screenshots.height, hypes, follows;
                 sort hypes desc;
                 limit 30;
                 offset ${offset};
@@ -59,6 +59,39 @@ router.get('/popular', async (req, res) => {
     }
 });
 
+router.get('/games/:gameId/images', async (req, res) => {
+    const gameId = Number(req.params.gameId);
+
+    if (!Number.isSafeInteger(gameId) || gameId <= 0) {
+        return res.status(400).json({
+            message: 'Game ID must be a positive integer.'
+        });
+    }
+
+    try {
+        const games = await makeIGDBRequest(
+            'games',
+            `
+                fields artworks.url, artworks.width, artworks.height,
+                    screenshots.url, screenshots.width, screenshots.height;
+                where id = ${gameId};
+                limit 1;
+            `
+        );
+
+        if (games.length === 0) {
+            return res.status(404).json({ message: 'Game not found in IGDB.' });
+        }
+
+        return res.status(200).json({
+            artworks: games[0].artworks || [],
+            screenshots: games[0].screenshots || []
+        });
+    } catch (error) {
+        console.error('Error fetching game images:', error);
+        return res.status(500).json({ message: 'Error fetching game images.' });
+    }
+});
 
 // GET /api/igdb/search?query=gameName
 router.get('/search', async (req, res) => {

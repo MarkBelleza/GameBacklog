@@ -29,6 +29,13 @@ describe("Home infinite popular games", () => {
         const firstPage = Array.from({ length: 30 }, (_, index) => ({
             id: index + 1,
             name: `Game ${index + 1}`,
+            ...(index === 0 && {
+                screenshots: [{
+                    url: "//images.igdb.com/igdb/image/upload/t_thumb/screenshot.jpg",
+                    width: 1920,
+                    height: 1080,
+                }],
+            }),
         }));
         const nextPage = [{ id: 31, name: "Game 31" }];
 
@@ -65,4 +72,59 @@ describe("Home infinite popular games", () => {
         expect(getPopularGames).toHaveBeenCalledTimes(2);
         expect(getPopularGames).toHaveBeenNthCalledWith(2, 30); //checks that getPopularGames was called and that the second call had parameter "30"
     });
+
+    it("uses the first landscape artwork from the most popular games", async () => {
+        getPopularGames.mockResolvedValue([
+            { id: 1, name: "Most Popular Game" },
+            {
+                id: 2,
+                name: "Next Popular Game",
+                artworks: [{
+                    url: "//images.igdb.com/igdb/image/upload/t_thumb/artwork.jpg",
+                    width: 1920,
+                    height: 1080,
+                }],
+            },
+        ]);
+
+        const { container } = render(<Home />);
+
+        await screen.findByText("Most Popular Game");
+
+        expect(container.querySelector(".home").style.getPropertyValue("--home-background-image"))
+            .toBe('url("https://images.igdb.com/igdb/image/upload/t_1080p/artwork.jpg")');
+    });
+
+    it("checks subsequent popular pages when the initial page has no landscape image", async () => {
+        const firstPage = Array.from({ length: 30 }, (_, index) => ({
+            id: index + 1,
+            name: `Game ${index + 1}`,
+        }));
+        const nextPage = [{
+            id: 31,
+            name: "Game 31",
+            screenshots: [{
+                url: "//images.igdb.com/igdb/image/upload/t_thumb/screenshot.jpg",
+                width: 1920,
+                height: 1080,
+            }],
+        }];
+        getPopularGames.mockImplementation(async (offset) => (
+            offset === 0 ? firstPage : nextPage
+        ));
+        globalThis.IntersectionObserver = class {
+            observe() { }
+            disconnect() { }
+        };
+
+        const { container } = render(<Home />);
+
+        await screen.findByText("Game 1");
+        await waitFor(() => {
+            expect(container.querySelector(".home").style.getPropertyValue("--home-background-image"))
+                .toBe('url("https://images.igdb.com/igdb/image/upload/t_1080p/screenshot.jpg")');
+        });
+        expect(getPopularGames).toHaveBeenCalledWith(30);
+    });
+
 });

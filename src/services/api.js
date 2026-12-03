@@ -17,6 +17,14 @@ export const searchGames = async (query) => {
     return response.json();
 }
 
+export const getGameImages = async (gameId) => {
+    const response = await fetch(`${BACKEND_URL}/igdb/games/${gameId}/images`);
+    if (!response.ok) {
+        throw new Error('Failed to fetch game images');
+    }
+    return response.json();
+}
+
 //For the Backlog Page
 export const getSavedGames = async (token) => {
     const response = await fetch(`${BACKEND_URL}/games`, {

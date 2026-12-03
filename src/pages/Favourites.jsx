@@ -6,7 +6,9 @@ import useGameView from "../hooks/useGameView";
 import { useAuthContext } from "../contexts/AuthContext";
 import NoticeBox from "../components/NoticeBox";
 import "../css/NoticeBox.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getGameImages } from "../services/api";
+import { getLandscapeImageUrl } from "../utils/gameImages";
 
 const randomHeaderMessages = [
     "Hmm.. What's next?",
@@ -28,11 +30,50 @@ const statusFilters = ["Playing", "Finished", "Dropped", "Uncategorized"];
 function Favourites() {
     const { favourites, getGameScore, getGameStatus } = useGameContext();
     const { user } = useAuthContext();
+    const [background, setBackground] = useState({ games: null, imageUrl: null });
+    const backgroundImageUrl = background.games === favourites ? background.imageUrl : null;
     const [sortBy, setSortBy] = useState("dateAdded");
     const [sortDirection, setSortDirection] = useState("desc");
     const [gameView, setGameView] = useGameView();
     const [selectedStatuses, setSelectedStatuses] = useState(statusFilters);
     const [searchQuery, setSearchQuery] = useState("");
+
+    useEffect(() => {
+        let cancelled = false;
+        const randomGames = [...favourites];
+
+        for (let index = randomGames.length - 1; index > 0; index -= 1) {
+            const randomIndex = Math.floor(Math.random() * (index + 1));
+            [randomGames[index], randomGames[randomIndex]] = [
+                randomGames[randomIndex],
+                randomGames[index],
+            ];
+        }
+
+        const findBackgroundImage = async () => {
+            for (const game of randomGames) {
+                try {
+                    const gameImages = await getGameImages(game.id);
+                    if (cancelled) return;
+
+                    const imageUrl = getLandscapeImageUrl([gameImages]);
+                    if (imageUrl) {
+                        setBackground({ games: favourites, imageUrl });
+                        return;
+                    }
+                } catch (error) {
+                    if (cancelled) return;
+                    console.error(`Failed to fetch images for backlog game ${game.id}`, error);
+                }
+            }
+        };
+
+        findBackgroundImage();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [favourites]);
 
     const statusCounts = favourites.reduce((counts, game) => {
         const status = getGameStatus(game.id);
@@ -148,7 +189,14 @@ function Favourites() {
                     ? (sortDirection === "asc" ? "Oldest first" : "Newest first")
                     : (sortDirection === "asc" ? "A–Z" : "Z–A");
 
-        return <div className="favourites">
+        return <div
+            className="favourites"
+            style={{
+                "--backlog-background-image": backgroundImageUrl
+                    ? `url("${backgroundImageUrl}")`
+                    : "none",
+            }}
+        >
             <h2>{headerMessage}</h2>
             <div className="favourites-toolbar">
                 <div className="favourites-sort">

@@ -1,4 +1,6 @@
 .navbar {
+  position: relative;
+  z-index: 1;
   background-color: #000000;
   padding: 1rem 2rem;
   display: flex;

@@ -3,6 +3,7 @@ import GameViewToggle from "../components/GameViewToggle";
 import useGameView from "../hooks/useGameView";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getPopularGames, searchGames } from "../services/api";
+import { getLandscapeImageUrl } from "../utils/gameImages";
 import "../css/Home.css";
 
 const POPULAR_GAMES_PAGE_SIZE = 30;
@@ -10,6 +11,7 @@ const POPULAR_GAMES_PAGE_SIZE = 30;
 function Home() {
     const [searchQuery, setSearchQuery] = useState("");
     const [games, setGames] = useState([]);
+    const [backgroundImageUrl, setBackgroundImageUrl] = useState(null);
     const [gameView, setGameView] = useGameView();
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -25,12 +27,40 @@ function Home() {
     useEffect(() => {
         let cancelled = false;
 
+        const findBackgroundImage = async (offset) => {
+            try {
+                while (!cancelled) {
+                    const nextGames = await getPopularGames(offset);
+                    if (cancelled) return;
+
+                    const imageUrl = getLandscapeImageUrl(nextGames);
+                    if (imageUrl) {
+                        setBackgroundImageUrl(imageUrl);
+                        return;
+                    }
+
+                    if (nextGames.length < POPULAR_GAMES_PAGE_SIZE) return;
+                    offset += nextGames.length;
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    console.error("Failed to find a landscape game background", error);
+                }
+            }
+        };
+
         const loadPopularGames = async () => {
             try {
                 const popularGames = await getPopularGames(0);
                 if (cancelled) return;
 
                 setGames(popularGames);
+                const imageUrl = getLandscapeImageUrl(popularGames);
+                if (imageUrl) {
+                    setBackgroundImageUrl(imageUrl);
+                } else if (popularGames.length === POPULAR_GAMES_PAGE_SIZE) {
+                    findBackgroundImage(popularGames.length);
+                }
                 nextOffsetRef.current = popularGames.length;
                 setHasMore(popularGames.length === POPULAR_GAMES_PAGE_SIZE);
             } catch (error) {
@@ -140,7 +170,14 @@ function Home() {
 
     }
 
-    return <div className="home">
+    return <div
+        className="home"
+        style={{
+            "--home-background-image": backgroundImageUrl
+                ? `url("${backgroundImageUrl}")`
+                : "none",
+        }}
+    >
         <h1 className="home-title">Welcome to your Game Backlog</h1>
 
         <form onSubmit={handleSearch} className="search-form">
