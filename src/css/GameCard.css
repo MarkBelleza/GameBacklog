@@ -258,9 +258,21 @@
 }
 
 .game-platform {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+.game-platform::after {
+  content: "▾";
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  color: white;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 
 .game-platform label {
@@ -278,6 +290,8 @@
   border-radius: 4px;
   font: inherit;
   cursor: pointer;
+  appearance: none;
+  padding-right: 1.8rem;
   transition: border-color 0.2s, background-color 0.2s;
 }
 

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useGameContext } from '../../contexts/GameContext';
 import { getGameImages } from '../../services/api';
@@ -20,7 +21,7 @@ vi.mock('../../services/api', () => ({
 }));
 
 vi.mock('../../components/GameCard', () => ({
-    default: () => null,
+    default: ({ game }) => <span>{game.name}</span>,
 }));
 
 vi.mock('../../components/NoticeBox', () => ({
@@ -50,6 +51,7 @@ describe('Favourites completion indicator', () => {
             favourites: games,
             getGameScore: vi.fn(),
             getGameStatus: (gameId) => statuses[gameId] ?? null,
+            getGamePlatform: vi.fn().mockReturnValue(''),
         });
         getGameImages.mockResolvedValue({ artworks: [], screenshots: [] });
 
@@ -80,6 +82,7 @@ describe('Favourites completion indicator', () => {
             favourites: games,
             getGameScore: vi.fn(),
             getGameStatus: () => null,
+            getGamePlatform: vi.fn().mockReturnValue(''),
         });
         vi.spyOn(Math, 'random').mockReturnValue(0);
         getGameImages.mockImplementation(async (gameId) => (
@@ -103,5 +106,42 @@ describe('Favourites completion indicator', () => {
         });
         expect(getGameImages).toHaveBeenNthCalledWith(1, 2);
         expect(getGameImages).toHaveBeenNthCalledWith(2, 1);
+    });
+
+    it('filters backlog games by platform, including games without a platform', async () => {
+        const user = userEvent.setup();
+        const games = [
+            { id: 1, name: 'Steam game' },
+            { id: 2, name: 'Xbox game' },
+            { id: 3, name: 'Unassigned game' },
+        ];
+        const platforms = { 1: 'Steam', 2: 'Xbox' };
+        useGameContext.mockReturnValue({
+            favourites: games,
+            getGameScore: vi.fn(),
+            getGameStatus: () => null,
+            getGamePlatform: (gameId) => platforms[gameId] ?? '',
+        });
+        getGameImages.mockResolvedValue({ artworks: [], screenshots: [] });
+
+        render(<Favourites />);
+
+        const platformDropdown = screen.getByText('Platform: All').closest('details');
+        const platformOptions = within(platformDropdown);
+        await user.click(platformOptions.getByRole('checkbox', { name: 'All' }));
+        await user.click(platformOptions.getByRole('checkbox', { name: 'Steam' }));
+
+        const steamOption = platformOptions.getByRole('checkbox', { name: 'Steam' }).closest('label');
+        expect(steamOption).toHaveClass('platform-filter-steam');
+        expect(screen.getByText('Steam game')).toBeInTheDocument();
+        expect(screen.queryByText('Xbox game')).not.toBeInTheDocument();
+        expect(screen.queryByText('Unassigned game')).not.toBeInTheDocument();
+
+        await user.click(platformOptions.getByRole('checkbox', { name: 'Steam' }));
+        await user.click(platformOptions.getByRole('checkbox', { name: 'No platform' }));
+
+        expect(screen.getByText('Unassigned game')).toBeInTheDocument();
+        expect(screen.queryByText('Steam game')).not.toBeInTheDocument();
+        expect(screen.queryByText('Xbox game')).not.toBeInTheDocument();
     });
 });

@@ -26,9 +26,10 @@ const randomHeaderMessages = [
 ];
 const headerMessage = randomHeaderMessages[Math.floor(Math.random() * randomHeaderMessages.length)];
 const statusFilters = ["Playing", "Finished", "Dropped", "Uncategorized"];
+const platformFilters = ["Steam", "Epic Games", "GOG", "PlayStation", "Xbox", "Nintendo", "Other", "No platform"];
 
 function Favourites() {
-    const { favourites, getGameScore, getGameStatus } = useGameContext();
+    const { favourites, getGameScore, getGameStatus, getGamePlatform } = useGameContext();
     const { user } = useAuthContext();
     const [background, setBackground] = useState({ games: null, imageUrl: null });
     const backgroundImageUrl = background.games === favourites ? background.imageUrl : null;
@@ -36,12 +37,14 @@ function Favourites() {
     const [sortDirection, setSortDirection] = useState("desc");
     const [gameView, setGameView] = useGameView();
     const [selectedStatuses, setSelectedStatuses] = useState(statusFilters);
+    const [selectedPlatforms, setSelectedPlatforms] = useState(platformFilters);
     const [searchQuery, setSearchQuery] = useState("");
 
     useEffect(() => {
         let cancelled = false;
         const randomGames = [...favourites];
 
+        //Shuffle the array of games using the Fisher-Yates algorithm to randomize the order
         for (let index = randomGames.length - 1; index > 0; index -= 1) {
             const randomIndex = Math.floor(Math.random() * (index + 1));
             [randomGames[index], randomGames[randomIndex]] = [
@@ -50,6 +53,7 @@ function Favourites() {
             ];
         }
 
+        // Iterate through the shuffled games and find the first one with a valid landscape image
         const findBackgroundImage = async () => {
             for (const game of randomGames) {
                 try {
@@ -130,9 +134,11 @@ function Favourites() {
     const normalizedSearchQuery = searchQuery.trim().toLocaleLowerCase();
     const filteredFavourites = favourites.filter((game) => {
         const status = getGameStatus(game.id) || "Uncategorized";
+        const platform = getGamePlatform(game.id) || "No platform";
         const matchesStatus = selectedStatuses.includes(status);
+        const matchesPlatform = selectedPlatforms.includes(platform);
         const matchesSearch = (game.name ?? "").toLocaleLowerCase().includes(normalizedSearchQuery);
-        return matchesStatus && matchesSearch;
+        return matchesStatus && matchesPlatform && matchesSearch;
     });
 
     const sortedFavourites = [...filteredFavourites]
@@ -160,9 +166,23 @@ function Favourites() {
         ));
     };
 
-    const handleAllFilterChange = () => {
+    const handleAllStatusFilterChange = () => {
         setSelectedStatuses((currentStatuses) => (
             currentStatuses.length === statusFilters.length ? [] : statusFilters
+        ));
+    };
+
+    const handlePlatformFilterChange = (platform) => {
+        setSelectedPlatforms((currentPlatforms) => (
+            currentPlatforms.includes(platform)
+                ? currentPlatforms.filter((currentPlatform) => currentPlatform !== platform)
+                : [...currentPlatforms, platform]
+        ));
+    };
+
+    const handleAllPlatformFilterChange = () => {
+        setSelectedPlatforms((currentPlatforms) => (
+            currentPlatforms.length === platformFilters.length ? [] : platformFilters
         ));
     };
 
@@ -227,45 +247,84 @@ function Favourites() {
                             </button>
                         </div>
                     </fieldset>
-                    <fieldset className="favourites-status-filter-group">
+                    <fieldset className="favourites-filter-group">
                         <legend>Filter</legend>
-                        <details className="favourites-status-dropdown">
-                            <summary>
-                                <span className="favourites-status-selection">
-                                    {selectedStatuses.length === statusFilters.length
-                                        ? "All statuses"
-                                        : selectedStatuses.length === 0
-                                            ? "No statuses"
-                                            : `${selectedStatuses.length} selected`}
-                                </span>
-                            </summary>
-                            <fieldset className="favourites-status-options">
-                                <legend>By status</legend>
-                                <label className={selectedStatuses.length === statusFilters.length ? "selected all-status-filter" : ""}>
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedStatuses.length === statusFilters.length}
-                                        onChange={handleAllFilterChange}
-                                    />
-                                    All
-                                </label>
-                                {statusFilters.map((status) => (
-                                    <label
-                                        key={status}
-                                        className={selectedStatuses.includes(status)
-                                            ? `selected status-filter-${status.toLowerCase()}`
-                                            : ""}
-                                    >
+                        <div className="favourites-filter-controls">
+                            <details className="favourites-filter-dropdown">
+                                <summary>
+                                    <span className="favourites-filter-selection">
+                                        {selectedStatuses.length === statusFilters.length
+                                            ? "All statuses"
+                                            : selectedStatuses.length === 0
+                                                ? "No statuses"
+                                                : `${selectedStatuses.length} selected`}
+                                    </span>
+                                </summary>
+                                <fieldset className="favourites-filter-options">
+                                    <legend>By status</legend>
+                                    <label className={selectedStatuses.length === statusFilters.length ? "selected all-status-filter" : ""}>
                                         <input
                                             type="checkbox"
-                                            checked={selectedStatuses.includes(status)}
-                                            onChange={() => handleStatusFilterChange(status)}
+                                            checked={selectedStatuses.length === statusFilters.length}
+                                            onChange={handleAllStatusFilterChange}
                                         />
-                                        {status}
+                                        All
                                     </label>
-                                ))}
-                            </fieldset>
-                        </details>
+                                    {statusFilters.map((status) => (
+                                        <label
+                                            key={status}
+                                            className={selectedStatuses.includes(status)
+                                                ? `selected status-filter-${status.toLowerCase()}`
+                                                : ""}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedStatuses.includes(status)}
+                                                onChange={() => handleStatusFilterChange(status)}
+                                            />
+                                            {status}
+                                        </label>
+                                    ))}
+                                </fieldset>
+                            </details>
+                            <details className="favourites-filter-dropdown">
+                                <summary>
+                                    <span className="favourites-filter-selection">
+                                        Platform: {selectedPlatforms.length === platformFilters.length
+                                            ? "All"
+                                            : selectedPlatforms.length === 0
+                                                ? "None"
+                                                : `${selectedPlatforms.length} selected`}
+                                    </span>
+                                </summary>
+                                <fieldset className="favourites-filter-options">
+                                    <legend>By platform</legend>
+                                    <label className={selectedPlatforms.length === platformFilters.length ? "selected all-platform-filter" : ""}>
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedPlatforms.length === platformFilters.length}
+                                            onChange={handleAllPlatformFilterChange}
+                                        />
+                                        All
+                                    </label>
+                                    {platformFilters.map((platform) => (
+                                        <label
+                                            key={platform}
+                                            className={selectedPlatforms.includes(platform)
+                                                ? `selected platform-filter-${platform.toLowerCase().replace(/\s+/g, "-")}`
+                                                : ""}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedPlatforms.includes(platform)}
+                                                onChange={() => handlePlatformFilterChange(platform)}
+                                            />
+                                            {platform}
+                                        </label>
+                                    ))}
+                                </fieldset>
+                            </details>
+                        </div>
                     </fieldset>
                 </div>
                 <form onSubmit={handleSearch} className="search-form favourites-search">
@@ -324,8 +383,8 @@ function Favourites() {
             {sortedFavourites.length === 0 && (
                 <p className="favourites-no-results">
                     {normalizedSearchQuery
-                        ? "No backlog games match your search and selected statuses."
-                        : "No games match the selected statuses."}
+                        ? "No backlog games match your search and selected filters."
+                        : "No games match the selected filters."}
                 </p>
             )}
             {!user && (
