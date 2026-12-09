@@ -59,7 +59,7 @@ describe("Home infinite popular games", () => {
         expect(await screen.findByText("Game 1")).toBeInTheDocument(); //getPopularGames(0) resolves asynchronously, so "Game 1" isn’t in the page immediately after render().
         expect(getPopularGames).toHaveBeenNthCalledWith(1, 0); //checks that getPopularGames was called and that the first call had parameter "0"
         await waitFor(() => expect(observer).toBeDefined());
-        expect(observer.options).toEqual({ rootMargin: "0px 0px 600px 0px" });
+        expect(observer.options).toEqual({ rootMargin: "0px 0px 400px 0px" });
 
         // Simulate the bottom sentinel being reached twice to ensure that the next page is loaded only once
         // React's act() ensures that React processes state updates and their resulting component changes before your test continues.

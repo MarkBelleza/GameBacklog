@@ -2,8 +2,8 @@ class BacklogPage {
     page = '.favourites, .favourites-empty';
     gameCard = '.game-card';
     gameCardName = '.game-info h3';
-    gridViewButton = '.game-view-toggle button:contains("Card view")';
-    listViewButton = '.game-view-toggle button:contains("List view")';
+    gridViewButton = '.game-view-toggle button:contains("Card")';
+    listViewButton = '.game-view-toggle button:contains("List")';
     searchField = '.favourites-search .search-input';
     sortSelect = '#favourites-sort-by';
     sortDirectionButton = '.favourites-sort-direction';

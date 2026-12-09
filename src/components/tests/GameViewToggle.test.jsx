@@ -16,10 +16,10 @@ describe("GameViewToggle", () => {
         const onChange = vi.fn();
         render(<GameViewToggle view="card" onChange={onChange} />);
 
-        expect(screen.getByRole("button", { name: "Card view" })).toHaveAttribute("aria-pressed", "true");
-        expect(screen.getByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "false");
+        expect(screen.getByRole("button", { name: "Card" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "false");
 
-        await user.click(screen.getByRole("button", { name: "List view" }));
+        await user.click(screen.getByRole("button", { name: "List" }));
 
         expect(onChange).toHaveBeenCalledWith("list");
     });

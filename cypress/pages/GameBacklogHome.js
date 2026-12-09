@@ -6,8 +6,8 @@ class GameBacklogHome {
     gameCardName = '.game-card .game-info h3';
     gameCard = '.game-card';
     gamesGrid = '.games-grid';
-    gridViewButton = '.game-view-toggle button:contains("Card view")';
-    listViewButton = '.game-view-toggle button:contains("List view")';
+    gridViewButton = '.game-view-toggle button:contains("Card")';
+    listViewButton = '.game-view-toggle button:contains("List")';
     loadingMessage = 'p:contains("Loading games...")';
 
 
