@@ -6,6 +6,10 @@
 }
 
 .game-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   min-height: 2.5rem;
   padding: 0.5rem 0.85rem;
   border: 1px solid #555;
@@ -14,6 +18,13 @@
   color: #ddd;
   font: inherit;
   cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.game-view-toggle button:hover {
+  transform: translateY(-2px);
+  border-color: #e612df;
+  background-color: rgba(230, 18, 223, 0.1);
 }
 
 .game-view-toggle button[aria-pressed="true"] {
@@ -25,4 +36,14 @@
 .game-view-toggle button:focus-visible {
   outline: 2px solid #2ed573;
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-view-toggle button {
+    transition: none;
+  }
+
+  .game-view-toggle button:hover {
+    transform: none;
+  }
 }

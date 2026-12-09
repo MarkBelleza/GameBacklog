@@ -136,7 +136,7 @@ function Home() {
 
         const observer = new IntersectionObserver(([entry]) => {
             if (entry.isIntersecting) loadNextPopularGames(); //When "sentinel" (entry) enters the watch area, fetch more games
-        });
+        }, { rootMargin: "0px 0px 400px 0px" }); //The rootMargin is set to 400px so that the next page of games starts loading before the user reaches the bottom of the list, providing a smoother experience.
 
         observer.observe(sentinel);
         return () => observer.disconnect();
