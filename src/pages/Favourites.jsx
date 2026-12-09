@@ -253,10 +253,10 @@ function Favourites() {
                             <details className="favourites-filter-dropdown">
                                 <summary>
                                     <span className="favourites-filter-selection">
-                                        {selectedStatuses.length === statusFilters.length
-                                            ? "All statuses"
+                                        Status: {selectedStatuses.length === statusFilters.length
+                                            ? "All"
                                             : selectedStatuses.length === 0
-                                                ? "No statuses"
+                                                ? "None"
                                                 : `${selectedStatuses.length} selected`}
                                     </span>
                                 </summary>
