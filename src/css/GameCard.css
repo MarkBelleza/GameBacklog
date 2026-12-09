@@ -602,12 +602,25 @@
   transition: none;
 }
 
+.game-card:not(.game-list) .favourite-status-buttons {
+  max-height: 0;
+  padding-block: 0;
+  transition: max-height 0.25s ease, padding 0.25s ease;
+}
+
 .game-card:not(.game-list):hover .favourite-status-buttons,
 .game-card:not(.game-list):focus-within .favourite-status-buttons,
 .favourite-status-buttons.status-selected {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+}
+
+.game-card:not(.game-list):hover .favourite-status-buttons,
+.game-card:not(.game-list):focus-within .favourite-status-buttons,
+.game-card:not(.game-list) .favourite-status-buttons.status-selected {
+  max-height: 3rem;
+  padding: 0.35rem 0.5rem;
 }
 
 .status-btn {
