@@ -367,7 +367,10 @@ function Favourites() {
                             style={{ width: `${(statusCounts.uncategorized / favourites.length) * 100}%` }}
                         />
                     </div>
-                    <span className="favourites-progress-percentage">{completionPercentage}%</span>
+                    <div className="favourites-progress-values">
+                        <span className="favourites-progress-percentage">{completionPercentage}%</span>
+                        <span className="favourites-progress-percentage favourites-progress-count">({statusCounts.finishedOrDropped}/{favourites.length})</span>
+                    </div>
                 </fieldset>
                 <GameViewToggle
                     view={gameView}
