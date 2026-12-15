@@ -1,6 +1,6 @@
 import "../css/GameCard.css";
 import { useGameContext } from "../contexts/GameContext";
-import { memo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 function GameCard({ game, layout = "card" }) {
@@ -22,6 +22,20 @@ function GameCard({ game, layout = "card" }) {
     const [noteSaveError, setNoteSaveError] = useState("");
     const [isNoteSaving, setIsNoteSaving] = useState(false);
     const noteButtonRef = useRef(null);
+    const scoreMenuRef = useRef(null);
+
+    useEffect(() => {
+        if (!isScoreMenuOpen) return;
+
+        function handleOutsideClick(event) {
+            if (!scoreMenuRef.current?.contains(event.target)) {
+                setIsScoreMenuOpen(false);
+            }
+        }
+
+        document.addEventListener("pointerdown", handleOutsideClick);
+        return () => document.removeEventListener("pointerdown", handleOutsideClick);
+    }, [isScoreMenuOpen]);
 
     function openNoteEditor() {
         setNoteDraft(gameNote);
@@ -34,8 +48,7 @@ function GameCard({ game, layout = "card" }) {
         noteButtonRef.current?.focus();
     }
 
-    async function handleNoteSave(event) {
-        event.preventDefault();
+    async function saveNoteDraft() {
         setIsNoteSaving(true);
         setNoteSaveError("");
 
@@ -47,6 +60,12 @@ function GameCard({ game, layout = "card" }) {
             setNoteSaveError("Failed to save note. Please try again.");
         } finally {
             setIsNoteSaving(false);
+        }
+    }
+
+    function handleNoteBackdropMouseDown(event) {
+        if (event.target === event.currentTarget && !isNoteSaving) {
+            saveNoteDraft();
         }
     }
 
@@ -136,85 +155,84 @@ function GameCard({ game, layout = "card" }) {
                         : 'Release date unknown'}
                 </p>
                 {favouriteStatus && (
-                    <div className="game-platform">
-
-                        <select
-                            id={`platform-${game.id}`}
-                            className={
-                                gamePlatform
-                                    ? `platform-${gamePlatform.toLowerCase().replace(/\s+/g, '-')}`
-                                    : ''
-                            }
-                            value={gamePlatform}
-                            onChange={(e) =>
-                                updateGamePlatform(game.id, e.target.value)
-                            }
-                        >
-                            <option value="">Platform</option>
-                            <option value="Steam">Steam</option>
-                            <option value="Epic Games">Epic Games</option>
-                            <option value="GOG">GOG</option>
-                            <option value="PlayStation">PlayStation</option>
-                            <option value="Xbox">Xbox</option>
-                            <option value="Nintendo">Nintendo</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                )}
-                {favouriteStatus && (
                     <>
-                        <div className="game-score">
-                            <button
-                                type="button"
-                                className="score-btn"
-                                onClick={() => setIsScoreMenuOpen((isOpen) => !isOpen)}
-                                aria-expanded={isScoreMenuOpen}
-                                aria-controls={`score-menu-${game.id}`}
-                            >
-                                {gameScore ? `Score: ${gameScore}` : 'Score:'}
-                            </button>
-                            {isScoreMenuOpen && (
-                                <form id={`score-menu-${game.id}`} className="score-menu" onSubmit={handleScoreSubmit}>
-                                    <div className="score-search">
-                                        <input
-                                            name="score"
-                                            type="text"
-                                            inputMode="decimal"
-                                            defaultValue={gameScore}
-                                            placeholder="Vote (1.0 - 10.0)"
-                                            aria-label={`Score for ${game.name}`}
-                                            autoFocus
-                                        />
-                                        <button type="submit" aria-label="Save score">&#10003;</button>
-                                    </div>
-                                    <ul>
-                                        {[
-                                            [10, 'masterpiece'],
-                                            [9, 'excellent'],
-                                            [8, 'very good'],
-                                            [7, 'good'],
-                                            [6, 'decent'],
-                                            [5, 'so-so'],
-                                            [4, 'weak'],
-                                            [3, 'bad'],
-                                            [2, 'awful'],
-                                            [1, 'worst ever'],
-                                        ].map(([score, description]) => (
-                                            <li key={score} className={String(gameScore) === String(score) ? 'active' : ''}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        updateGameScore(game.id, String(score));
-                                                        setIsScoreMenuOpen(false);
-                                                    }}
-                                                >
-                                                    <span>» </span>{score} ({description})
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </form>
-                            )}
+                        <div className="game-platform-score">
+                            <div className="game-platform">
+                                <select
+                                    id={`platform-${game.id}`}
+                                    className={
+                                        gamePlatform
+                                            ? `platform-${gamePlatform.toLowerCase().replace(/\s+/g, '-')}`
+                                            : ''
+                                    }
+                                    value={gamePlatform}
+                                    onChange={(e) =>
+                                        updateGamePlatform(game.id, e.target.value)
+                                    }
+                                >
+                                    <option value="">Platform</option>
+                                    <option value="Steam">Steam</option>
+                                    <option value="Epic Games">Epic Games</option>
+                                    <option value="GOG">GOG</option>
+                                    <option value="PlayStation">PlayStation</option>
+                                    <option value="Xbox">Xbox</option>
+                                    <option value="Nintendo">Nintendo</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div className="game-score" ref={scoreMenuRef}>
+                                <button
+                                    type="button"
+                                    className="score-btn"
+                                    onClick={() => setIsScoreMenuOpen((isOpen) => !isOpen)}
+                                    aria-expanded={isScoreMenuOpen}
+                                    aria-controls={`score-menu-${game.id}`}
+                                >
+                                    {gameScore ? `Score: ${gameScore}` : 'Score:'}
+                                </button>
+                                {isScoreMenuOpen && (
+                                    <form id={`score-menu-${game.id}`} className="score-menu" onSubmit={handleScoreSubmit}>
+                                        <div className="score-search">
+                                            <input
+                                                name="score"
+                                                type="text"
+                                                inputMode="decimal"
+                                                defaultValue={gameScore}
+                                                placeholder="Vote (1.0 - 10.0)"
+                                                aria-label={`Score for ${game.name}`}
+                                                autoFocus
+                                            />
+                                            <button type="submit" aria-label="Save score">&#10003;</button>
+                                        </div>
+                                        <ul>
+                                            {[
+                                                [10, 'masterpiece'],
+                                                [9, 'excellent'],
+                                                [8, 'very good'],
+                                                [7, 'good'],
+                                                [6, 'decent'],
+                                                [5, 'so-so'],
+                                                [4, 'weak'],
+                                                [3, 'bad'],
+                                                [2, 'awful'],
+                                                [1, 'worst ever'],
+                                            ].map(([score, description]) => (
+                                                <li key={score} className={String(gameScore) === String(score) ? 'active' : ''}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            updateGameScore(game.id, String(score));
+                                                            setIsScoreMenuOpen(false);
+                                                        }}
+                                                    >
+                                                        <span>» </span>{score} ({description})
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </form>
+                                )}
+                            </div>
                         </div>
                         <button
                             ref={noteButtonRef}
@@ -235,11 +253,9 @@ function GameCard({ game, layout = "card" }) {
         {isNoteEditorOpen && createPortal(
             <div
                 className="game-note-backdrop"
-                onMouseDown={(event) => {
-                    if (event.target === event.currentTarget) closeNoteEditor();
-                }}
+                onMouseDown={handleNoteBackdropMouseDown}
                 onKeyDown={(event) => {
-                    if (event.key === "Escape") closeNoteEditor();
+                    if (event.key === "Escape" && !isNoteSaving) saveNoteDraft();
                 }}
             >
                 <section
@@ -250,7 +266,7 @@ function GameCard({ game, layout = "card" }) {
                     aria-labelledby={`game-note-title-${game.id}`}
                 >
                     <h2 id={`game-note-title-${game.id}`}>Notes for "{game.name}"</h2>
-                    <form onSubmit={handleNoteSave}>
+                    <form>
                         <textarea
                             className="game-note"
                             value={noteDraft}
@@ -263,23 +279,6 @@ function GameCard({ game, layout = "card" }) {
                         {noteSaveError && (
                             <p className="game-note-error" role="alert">{noteSaveError}</p>
                         )}
-                        <div className="game-note-actions">
-                            <button
-                                type="button"
-                                className="game-note-cancel"
-                                onClick={closeNoteEditor}
-                                disabled={isNoteSaving}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                className="game-note-save"
-                                disabled={isNoteSaving}
-                            >
-                                {isNoteSaving ? "Saving..." : "Save note"}
-                            </button>
-                        </div>
                     </form>
                 </section>
             </div>,

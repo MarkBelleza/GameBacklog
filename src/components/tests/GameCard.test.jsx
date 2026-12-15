@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -97,11 +97,13 @@ describe('GameCard', () => {
         //Test the notes field
         await user.click(screen.getByRole('button', { name: 'Add note for List Game' }));
         expect(screen.queryByRole('dialog')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Save note' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
         await user.type(screen.getByRole('textbox', { name: 'Notes for List Game' }), 'Play after work');
-        await user.click(screen.getByRole('button', { name: 'Save note' }));
+        await user.click(document.querySelector('.game-note-backdrop'));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(saveGameNote).toHaveBeenCalledWith(game.id, 'Play after work');
         expect(updateGameNote).toHaveBeenCalledWith(game.id, 'Play after work');
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
     it('shows the full note in list view while keeping the card preview to 36 characters', () => {
@@ -332,7 +334,8 @@ describe('GameCard', () => {
         expect(screen.queryByRole('dialog')).toBeInTheDocument();
 
         await user.type(screen.getByRole('textbox', { name: 'Notes for Noted Game' }), 'Play after work');
-        await user.click(screen.getByRole('button', { name: 'Save note' }));
+        await user.click(document.querySelector('.game-note-backdrop'));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         expect(saveGameNote).toHaveBeenCalledWith(game.id, 'Play after work');
         expect(updateGameNote).toHaveBeenCalledWith(game.id, 'Play after work');

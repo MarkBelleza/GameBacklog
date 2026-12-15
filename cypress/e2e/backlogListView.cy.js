@@ -175,7 +175,6 @@ describe('Game backlog features in list view', () => {
         backlog.saveGameNote(game.name, note);
         backlog.verifyGameNotePreview(game.name, note);
         backlog.verifyGameNote(game.name, note);
-        cy.get('.game-note-cancel').click();
 
         //Check that note has been added to local storage before reloading
         cy.window().should((window) => {
@@ -186,8 +185,6 @@ describe('Game backlog features in list view', () => {
         cy.reload();
         backlog.verifyGame(game.name);
         backlog.verifyGameNotePreview(game.name, note);
-        backlog.verifyGameNote(game.name, note);
-        cy.get('.game-note-cancel').click();
         backlog.verifyGameNote(game.name, note);
     });
 

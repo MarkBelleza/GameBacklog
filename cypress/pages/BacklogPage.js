@@ -166,7 +166,8 @@ class BacklogPage {
         if (note) {
             cy.get('.game-note-dialog textarea').type(note);
         }
-        cy.get('.game-note-save').click();
+        cy.get('.game-note-backdrop').click('topLeft');
+        cy.get('.game-note-dialog').should('not.exist');
     }
 
     verifyGameNotePreview(gameName, preview) {
@@ -180,6 +181,8 @@ class BacklogPage {
             .should('have.class', 'has-note-preview')
             .click();
         cy.get('.game-note-dialog textarea').should('have.value', note);
+        cy.get('.game-note-backdrop').click('topLeft');
+        cy.get('.game-note-dialog').should('not.exist');
     }
 
     removeGame(gameName) {
