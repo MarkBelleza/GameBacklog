@@ -1,12 +1,20 @@
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
+// Convert release dates from seconds to milliseconds for consistency, since JavaScript's Date object expects milliseconds.
+const normalizeReleaseDates = (games) => games.map((game) => ({
+    ...game,
+    first_release_date: Number.isFinite(game.first_release_date)
+        ? game.first_release_date * 1000
+        : game.first_release_date,
+}));
+
 //For Home Page and Search Results
 export const getPopularGames = async (offset = 0) => {
     const response = await fetch(`${BACKEND_URL}/igdb/popular?offset=${offset}`);
     if (!response.ok) {
         throw new Error('Failed to fetch popular games');
     }
-    return response.json();
+    return normalizeReleaseDates(await response.json());
 }
 
 export const searchGames = async (query) => {
@@ -14,7 +22,7 @@ export const searchGames = async (query) => {
     if (!response.ok) {
         throw new Error('Failed to fetch search results');
     }
-    return response.json();
+    return normalizeReleaseDates(await response.json());
 }
 
 export const getGameImages = async (gameId) => {
@@ -42,7 +50,7 @@ export const getSavedGames = async (token) => {
 
 export const saveGame = async (game, token) => {
     const releaseDate = game.first_release_date
-        ? new Date(game.first_release_date * 1000).toISOString()
+        ? new Date(game.first_release_date).toISOString()
         : null;
 
     const coverUrl = game.cover?.url

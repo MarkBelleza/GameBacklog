@@ -111,13 +111,10 @@ function Favourites() {
             case "releaseDate":
                 if (!game.first_release_date) return null;
                 return Number.isFinite(game.first_release_date)
-                    ? game.first_release_date * 1000
+                    ? game.first_release_date
                     : null;
             case "dateAdded": {
-                const dateAdded = game.dateAdded
-                    ? new Date(game.dateAdded).getTime()
-                    : null;
-                return Number.isFinite(dateAdded) ? dateAdded : null;
+                return new Date(game.dateAdded).getTime()
             }
             case "score": {
                 const score = getGameScore(game.id);

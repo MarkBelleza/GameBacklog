@@ -74,7 +74,7 @@ function GameCard({ game, layout = "card" }) {
         if (favouriteStatus) {
             removeFavourite(game.id);
         } else {
-            addFavourite(game);
+            addFavourite(game, Date.now());
         }
     }
 
@@ -151,7 +151,7 @@ function GameCard({ game, layout = "card" }) {
                 </div>
                 <p>
                     {game.first_release_date
-                        ? new Date(game.first_release_date * 1000).toLocaleDateString()
+                        ? 'Release Date: ' + new Date(game.first_release_date).toLocaleDateString()
                         : 'Release date unknown'}
                 </p>
                 {favouriteStatus && (

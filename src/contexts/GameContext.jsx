@@ -73,10 +73,13 @@ export const GameProvider = ({ children }) => {
                     cover: savedGame.coverUrl
                         ? { url: savedGame.coverUrl }
                         : null,
+                    //Convert Date to Unix timestamp in milliseconds for consistency, since JavaScript's Date object expects milliseconds (ie. 1704067200000)
                     first_release_date: savedGame.releaseDate
-                        ? Math.floor(new Date(savedGame.releaseDate).getTime() / 1000)
+                        ? Math.floor(new Date(savedGame.releaseDate).getTime())
                         : null,
-                    dateAdded: savedGame.dateAdded,
+                    dateAdded: savedGame.dateAdded
+                        ? Math.floor(new Date(savedGame.dateAdded).getTime())
+                        : null,
                     platform: savedGame.platform,
                     status: savedGame.status,
                     score: savedGame.score,
@@ -148,7 +151,7 @@ export const GameProvider = ({ children }) => {
     ]);
 
     // Add a game to favourites
-    const addFavourite = async (game) => {
+    const addFavourite = async (game, dateAdded) => {
 
         // Prevent adding the same game twice
         if (isFavourite(game.id)) {
@@ -159,7 +162,7 @@ export const GameProvider = ({ children }) => {
         if (!token) {
             const newGame = {
                 ...game,
-                dateAdded: new Date().toISOString()
+                dateAdded
             };
 
             setGuestFavourites((prevFavourites) => [...prevFavourites, newGame]);
@@ -174,7 +177,7 @@ export const GameProvider = ({ children }) => {
             //Update UI after saving succeeds
             setFavourites((prevFavourites) => [
                 ...prevFavourites,
-                { ...game, dateAdded: savedGame.dateAdded }
+                { ...game, dateAdded: new Date(savedGame.dateAdded).getTime() }
             ]);
         } catch (error) {
             console.error("Failed to add game to backlog", error)

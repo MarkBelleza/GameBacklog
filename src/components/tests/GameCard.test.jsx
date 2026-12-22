@@ -54,14 +54,14 @@ describe('GameCard', () => {
         const game = {
             id: 1,
             name: 'Example Game',
-            first_release_date: 1704067200,
+            first_release_date: 1704067200000, // Unix timestamp in milliseconds for 2024-01-01
             cover: { url: '//images.example.com/t_thumb/cover.jpg' },
         };
 
         render(<GameCard game={game} />);
 
         expect(screen.getByRole('heading', { name: 'Example Game' })).toBeInTheDocument();
-        expect(screen.getByText(new Date(game.first_release_date * 1000).toLocaleDateString())).toBeInTheDocument();
+        expect(screen.getByText('Release Date: ' + new Date(game.first_release_date).toLocaleDateString())).toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'Example Game' })).toHaveAttribute(
             'src',
             'https://images.example.com/t_1080p/cover.jpg'
@@ -148,7 +148,7 @@ describe('GameCard', () => {
         const { rerender } = render(<GameCard game={game} />);
         await user.click(screen.getByRole('button', { name: '♥' }));
 
-        expect(addFavourite).toHaveBeenCalledWith(game);
+        expect(addFavourite).toHaveBeenCalledWith(game, expect.any(Number));
         gameContext.isFavourite.mockReturnValue(true);
 
         rerender(<GameCard game={{ ...game }} />);
