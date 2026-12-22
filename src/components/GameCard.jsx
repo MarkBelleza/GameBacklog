@@ -74,7 +74,7 @@ function GameCard({ game, layout = "card" }) {
         if (favouriteStatus) {
             removeFavourite(game.id);
         } else {
-            addFavourite(game, Date.now());
+            addFavourite(game, Date.now()); // Pass the current timestamp in milliseconds when adding a favourite game
         }
     }
 
