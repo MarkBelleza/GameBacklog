@@ -108,6 +108,7 @@
   min-width: 0;
 }
 
+/* Ensure that the platform and score elements share the available space equally */
 .game-platform-score > .game-platform,
 .game-platform-score > .game-score {
   flex: 1 1 0;
@@ -629,6 +630,7 @@
   border-color: #ff4757;
 }
 
+/* Additional adjustments for small screens */
 @media (max-width: 768px) {
   .game-card {
     font-size: 0.9rem;
@@ -699,6 +701,7 @@
   }
 }
 
+/* Additional adjustments for very small screens */
 @media (max-width: 560px) {
   .game-card.game-list {
     grid-template-columns: 68px minmax(0, 1fr);
